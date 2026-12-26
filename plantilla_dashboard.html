@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Precios Yu-Gi-Oh!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f6;--surface:#fff;--soft:#f5f7fb;--ink:#14213d;--muted:#5d6a85;--line:#d7dce8;
+  --cN:#f2c523;--cE:#ee7d22;--cM:#1f9d55;--cT:#a8215b;--cX:#8a93ab;--star:#b88416;
+  --tN:#14213d;--tE:#14213d;--tM:#fff;--tT:#fff;--tX:#fff;
+  --shadow:0 12px 40px rgba(20,33,61,.18);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1626;--surface:#172036;--soft:#1c2740;--ink:#e8ecf6;--muted:#9aa7c4;--line:#2a3654;
+  --cN:#e3b81d;--cE:#f08a36;--cM:#2fb56a;--cT:#c93a79;--star:#e0b54a;--shadow:0 12px 40px rgba(0,0,0,.5);color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1626;--surface:#172036;--soft:#1c2740;--ink:#e8ecf6;--muted:#9aa7c4;--line:#2a3654;
+  --cN:#e3b81d;--cE:#f08a36;--cM:#2fb56a;--cT:#c93a79;--star:#e0b54a;--shadow:0 12px 40px rgba(0,0,0,.5);color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Barlow,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:16px 16px 48px}
+
+/* encabezado */
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:env(safe-area-inset-top,0px)}
+h1{font:700 32px/1 "Barlow Condensed",sans-serif;margin:0}
+.when{color:var(--muted);margin:4px 0 0}
+.icon-btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+
+/* staples destacados */
+.hl{margin:18px 0 6px}
+.hl h2{font:700 20px/1.15 "Barlow Condensed",sans-serif;margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.hl h2 small{font:500 13px Barlow,sans-serif;color:var(--muted)}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.tile{--tc:var(--cX);flex:0 0 210px;scroll-snap-align:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--tc);border-radius:10px;padding:10px 12px;cursor:pointer}
+.tile:hover{border-color:var(--tc)}
+.tile b{display:block;line-height:1.2;min-height:2.4em}
+.tile .big{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin-top:4px}
+.tile .meta{display:block}
+.favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.fav{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:10px;padding:10px 14px;font-size:14px}
+.fav.alerta{border-left-color:var(--star)}
+.fav h3{margin:0 0 4px;font:700 17px/1.2 Barlow,sans-serif}
+.fav .al{color:#0b8a63;font-weight:700;margin:2px 0}
+.fav .ok{color:#0b8a63;font-weight:600}.fav .no{color:#c42f54;font-weight:600}
+.fav ul{margin:4px 0 0;padding-left:18px}
+.fav a{color:var(--ink)}
+.fav details{margin-top:6px}.fav summary{cursor:pointer;color:var(--muted);font-size:13px}
+.none{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:12px 14px}
+
+/* barra de controles */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-top:6px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{background:none;border:0;border-radius:7px;padding:6px 12px;cursor:pointer;color:var(--muted);font-weight:600;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.search{flex:1 1 180px;min-width:150px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.more{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:600}
+.more[aria-expanded=true]{border-color:var(--ink)}
+.panel{display:none;flex-basis:100%;gap:10px;flex-wrap:wrap;padding-top:6px}
+.panel.open{display:flex}
+.panel label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.panel select{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:150px;color:var(--ink)}
+.panel .clr{align-self:flex-end}
+
+/* pestañas por tipo (solo en celular) */
+.tabs{display:none;gap:6px;overflow-x:auto;padding:10px 0 2px}
+.tabs button{flex:0 0 auto;border:2px solid var(--tc);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--tc);color:var(--tt)}
+
+/* columnas */
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
+.cols.x5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.col{--tc:var(--cX);--tt:var(--tX);background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+[data-t=N]{--tc:var(--cN);--tt:var(--tN)}[data-t=E]{--tc:var(--cE);--tt:var(--tE)}
+[data-t=M]{--tc:var(--cM);--tt:var(--tM)}[data-t=T]{--tc:var(--cT);--tt:var(--tT)}[data-t=X]{--tc:var(--cX);--tt:var(--tX)}
+.col h2{margin:0;padding:10px 14px;background:var(--tc);color:var(--tt);font:700 19px/1 "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;align-items:baseline}
+.col h2 span{font:600 14px Barlow,sans-serif}
+.card{border-bottom:1px solid var(--line)}
+.card:last-of-type{border-bottom:0}
+.card.sel{background:color-mix(in srgb,var(--tc) 14%,var(--surface))}
+.open-btn{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;padding:11px 14px 4px;cursor:pointer}
+.open-btn:hover .nm{text-decoration:underline}
+.nm{font-weight:700;line-height:1.25}
+.star{color:var(--star)}
+.chg{grid-row:1/3;grid-column:2;text-align:right;font:700 22px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.chg small{display:block;font:600 13px/1.4 Barlow,sans-serif;color:var(--muted)}
+.ed{grid-column:1;font-size:13px;color:var(--muted)}
+.links{display:flex;gap:14px;padding:2px 14px 11px;font-size:13px}
+.links a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}
+.links a:hover{border-color:var(--ink)}
+.empty{padding:16px 14px;color:var(--muted);font-size:14px}
+.mas{display:block;width:calc(100% - 28px);margin:10px 14px 14px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;font-weight:600}
+.chip{--tc:var(--cX);display:inline-block;font-size:12px;font-weight:600;border:1.5px solid var(--tc);background:color-mix(in srgb,var(--tc) 18%,transparent);border-radius:4px;padding:0 6px;margin-right:5px;color:var(--ink);vertical-align:1px}
+.chip[data-st="Péndulo"]{background:linear-gradient(90deg,color-mix(in srgb,var(--cE) 22%,transparent) 50%,color-mix(in srgb,var(--cM) 22%,transparent) 50%);border-color:var(--cE) var(--cM) var(--cM) var(--cE)}
+.chip[data-st="Fusión"]{--tc:#8a4fd6}
+.chip[data-st="Sincro"]{--tc:#fff;box-shadow:0 0 0 1px var(--line)}
+.chip[data-st="Xyz"]{--tc:#0b0b0f;box-shadow:0 0 0 1px var(--line)}
+.chip[data-st="Link"]{--tc:#1f6fd6}
+.chip.st{--tc:var(--star)}
+.chip.warn{--tc:#c98a00}
+.chip.ban{--tc:#c42f54}
+.meta{color:var(--muted);font-size:13px}
+.why{grid-column:1/3;font-size:13px;margin-top:4px;color:var(--ink)}
+.conf{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:1px;border:1.5px solid var(--cc);color:var(--ink);background:color-mix(in srgb,var(--cc) 18%,transparent)}
+.conf.oficial{--cc:#1f9d55}.conf.especulacion{--cc:#c98a00}.conf.anuncio{--cc:#1f6fd6}.conf.analisis{--cc:#8a4fd6}.conf.inferido{--cc:#8a93ab}
+.mot{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mot:last-child{border-bottom:0}
+.mot a{color:var(--ink)}
+
+/* panel de detalle */
+.scrim{position:fixed;inset:0;background:rgba(10,15,30,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{--tc:var(--cX);position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--surface);box-shadow:var(--shadow);border-left:6px solid var(--tc);transform:translateX(105%);transition:transform .22s ease;z-index:21;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:16px 18px 10px;padding-top:max(16px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+.dhead h3{margin:0;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.dbody{overflow-y:auto;padding:14px 18px 28px}
+.close{flex:0 0 auto;background:var(--soft);border:1px solid var(--line);border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:18px;line-height:1}
+.sec{margin-top:18px}
+.sec h4{margin:0 0 6px;font:700 17px/1 "Barlow Condensed",sans-serif}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-block;border:1.5px solid var(--ink);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--surface)}
+.btn:hover{background:var(--ink);color:var(--surface)}
+.pr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 8px;cursor:pointer;font-size:14px}
+.pr[aria-pressed=true]{background:color-mix(in srgb,var(--tc) 15%,var(--surface))}
+.pr .u{grid-row:1/3;grid-column:2;text-align:right;font-weight:700;white-space:nowrap;align-self:center}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font:12px Barlow,sans-serif}
+.note{margin-top:22px;color:var(--muted);font-size:13px;max-width:900px}
+
+@media(max-width:1100px){.cols,.cols.x5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  h1{font-size:28px}
+  .tabs{display:flex}
+  .cols,.cols.x5{grid-template-columns:1fr}
+  .col:not(.show){display:none}
+  .seg button{padding:6px 9px}
+  .drawer{border-left:0;border-top:6px solid var(--tc)}
+  .bar{position:static}
+  header{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.drawer,.scrim{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Precios Yu-Gi-Oh!</h1>
+    <p class="when" id="when"></p>
+  </div>
+  <button class="icon-btn" id="theme" type="button">Cambiar tema</button>
+</header>
+
+<section class="hl" id="favSec" aria-labelledby="favT" hidden>
+  <h2 id="favT"><span><span class="star">⭐</span> Tus favoritas</span> <small id="favN"></small></h2>
+  <div class="favs" id="favs"></div>
+</section>
+
+<section class="hl" aria-labelledby="hlT">
+  <h2 id="hlT"><span><span class="star">★</span> Staples esenciales que se movieron</span> <small id="hlN"></small></h2>
+  <div class="strip" id="strip"></div>
+</section>
+
+<div class="bar" role="search">
+  <div class="seg" role="group" aria-label="Movimiento">
+    <button type="button" data-mov="" aria-pressed="true">Todas</button>
+    <button type="button" data-mov="up" aria-pressed="false">▲ Suben</button>
+    <button type="button" data-mov="dn" aria-pressed="false">▼ Bajan</button>
+  </div>
+  <div class="seg" role="group" aria-label="Qué cartas mostrar" id="fmtSeg">
+    <button type="button" data-fmt="st" aria-pressed="false">★ Staples</button>
+    <button type="button" data-fmt="adv" aria-pressed="true">Advanced</button>
+    <button type="button" data-fmt="" aria-pressed="false">Todas</button>
+  </div>
+  <input class="search" type="search" id="q" placeholder="Buscar carta…" aria-label="Buscar carta">
+  <button class="more" type="button" id="moreBtn" aria-expanded="false" aria-controls="panel">Más filtros</button>
+  <div class="panel" id="panel">
+    <label>Variación mínima<select id="minv"><option value="0">Cualquiera</option><option value="5">5 %</option><option value="10" selected>10 %</option><option value="20">20 %</option></select></label>
+    <label>Precio mínimo<select id="minp"><option value="0">Sin mínimo</option><option value="5">US$ 5</option><option value="20">US$ 20</option><option value="50">US$ 50</option></select></label>
+    <label>Expansión<select id="ed"><option value="">Todas</option></select></label>
+    <label>Subtipo<select id="sub"></select></label>
+    <label>Rareza<select id="rar"></select></label>
+    <label>Overframe<select id="ov"><option value="">Todas</option><option value="1">Con edición Overframe</option></select></label>
+    <button class="more clr" type="button" id="clr">Limpiar filtros</button>
+  </div>
+</div>
+
+<div class="tabs" id="tabs" role="group" aria-label="Tipo de carta"></div>
+<div class="cols" id="cols"></div>
+
+<p class="note">Precio de mercado de TCGplayer (vía TCGCSV). Cada carta muestra la edición que más se movió en dólares; toca una carta para ver todas sus ediciones y su gráfica. "Advanced" son cartas del TCG que no están prohibidas (YGOPRODeck). Los staples esenciales salen de la lista de cardcluster guardada en staples_advanced.txt. Los motivos salen de la banlist oficial, de YGOrganization y de los listados nuevos de TCGplayer. El enlace a TradingCardMint abre una búsqueda; no consulta su stock.</p>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+  <div class="dhead"><div id="dHead"></div><button class="close" id="close" type="button" aria-label="Cerrar detalle">✕</button></div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+
+<script>
+const R=__DATOS__;
+const TYPES={N:"Monstruo sin efecto",E:"Monstruo con efecto",M:"Magia",T:"Trampa",X:"Sin clasificar"};
+const SHORT={N:"Sin efecto",E:"Con efecto",M:"Magia",T:"Trampa",X:"Otras"};
+const SUBS={N:["Normal","Péndulo","Ritual","Fusión","Sincro","Xyz"],E:["Efecto","Péndulo","Ritual","Fusión","Sincro","Xyz","Link"],M:["Normal","Rápida","Continua","Campo","Equipo","Ritual"],T:["Normal","Continua","Contraefecto"]};
+const STAPLE_MIN=3, PAGE=25;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const usd=v=>"US$ "+v.toFixed(2);
+const sgnU=v=>(v>0?"+":"")+v.toFixed(2);
+const arrow=v=>v>0?"▲ +":v<0?"▼ ":"";
+const fecha=f=>{const[y,m,d]=f.split("-");return +d+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][m-1]};
+
+const cards=R.cartas.map((x,i)=>({...x,i,t:x.tipo||"X",st:x.subtipo||"",p:x.ediciones[x.principal||0],c:Math.max(...x.ediciones.map(e=>e.actual))}));
+const hayAdv=cards.some(x=>x.adv===true||x.adv===false);
+const S={mov:"",fmt:hayAdv?"adv":"",tab:"E",lim:{}};
+let sel=null,selE=0,lastFocus=null;
+
+$("when").textContent=`${fecha(R.fecha_anterior)} → ${fecha(R.fecha)} · precio de mercado de TCGplayer · ${cards.length} cartas con cambios`;
+$("rar").innerHTML='<option value="">Todas</option>'+[...new Set(cards.flatMap(c=>c.ediciones.map(e=>e.rareza||"")))].filter(Boolean).sort().map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join("");
+$("sub").innerHTML='<option value="">Todos</option>'+Object.keys(SUBS).map(t=>`<optgroup label="${TYPES[t]}">${SUBS[t].map(s=>`<option value="${t}|${s}">${s}</option>`).join("")}</optgroup>`).join("");
+if(!hayAdv)document.querySelector('[data-fmt="adv"]').remove();
+
+const tcm=x=>`https://www.tradingcardmint.com/?s=${encodeURIComponent(x.nombre)}&post_type=product`;
+const tcp=e=>e&&e.pid?`https://www.tcgplayer.com/product/${e.pid}`:"";
+const subChip=x=>x.st?`<span class="chip" data-st="${esc(x.st)}">${esc(x.st)}</span>`:"";
+const CONF={oficial:"Oficial",especulacion:"Especulación",anuncio:"Anuncio",analisis:"Análisis",inferido:"Inferido"};
+const confChip=m=>`<span class="conf ${m.conf}">${CONF[m.conf]||m.conf}</span>`;
+const edLine=e=>`${esc(e.rareza||"")}${e.overframe?" · Overframe":""} · ${esc(e.nombre_set||e.set)}`;
+
+/* ---------- staples destacados ---------- */
+function strip(){
+  const l=cards.filter(x=>x.staple&&Math.abs(x.p.pct)>=STAPLE_MIN).sort((a,b)=>Math.abs(b.p.usd)-Math.abs(a.p.usd));
+  $("hlN").textContent=l.length?`${l.length} con cambios de ${STAPLE_MIN} % o más`:"";
+  $("strip").innerHTML=l.length?l.map(x=>`<button class="tile" type="button" data-t="${x.t}" data-i="${x.i}">
+    <b>${esc(x.nombre)}</b><span class="big">${arrow(x.p.pct)}${x.p.pct.toFixed(1)} %</span>
+    <span class="meta">${sgnU(x.p.usd)} US$ · ${esc(x.p.rareza||"")}</span></button>`).join("")
+    :`<div class="none">Hoy ningún staple esencial se movió ${STAPLE_MIN} % o más.</div>`;
+}
+
+/* ---------- favoritas ---------- */
+function favoritas(){
+  const F=R.favoritas||[];if(!F.length)return;
+  $("favSec").hidden=false;
+  const nA=F.filter(f=>(f.alertas||[]).length).length;
+  $("favN").textContent=nA?`${nA} debajo de tu objetivo`:`${F.length} seguidas`;
+  $("favs").innerHTML=F.map(f=>{
+    const eds=f.ediciones||[],tcmL=f.tcm||[],st=tcmL.filter(x=>x.stock),mov=eds[f.principal||0];
+    const tcgp=eds.length?`<div>TCGplayer: desde <b>${usd(eds[0].actual)}</b> <span class="meta">(${esc(eds[0].rareza||"")}, ${esc(eds[0].nombre_set||"")})</span>${mov&&mov.usd?` · <span class="meta">más movida ${arrow(mov.pct)}${mov.pct.toFixed(1)} % hoy${mov.pct7!=null?`, ${mov.pct7>0?"+":""}${mov.pct7.toFixed(1)} % en 7 días`:""}</span>`:""}</div>`
+      :'<div class="meta">No la encontré en TCGplayer: revisa cómo está escrita en favoritas.txt.</div>';
+    const tcmH=st.length?`<div class="ok">TradingCardMint: ${st.length} en stock</div><ul>${st.slice(0,5).map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.codigo)} ${esc(x.rareza)}</a> — ${usd(x.precio)}${x.quedan?` <span class="meta">(quedan ${x.quedan})</span>`:""}</li>`).join("")}</ul>`
+      :(f.error_tcm?'<div class="meta">TradingCardMint: no se pudo consultar hoy.</div>':tcmL.length?`<div class="no">TradingCardMint: agotada (${tcmL.length} ${tcmL.length===1?"edición":"ediciones"} sin stock)</div>`:'<div class="meta">TradingCardMint: no figura en su catálogo.</div>');
+    const al=(f.alertas||[]).length?`<div class="al">🔔 Debajo de US$ ${f.objetivo.toFixed(2)}: ${esc(f.alertas.slice(0,2).join(" · "))}</div>`:(f.objetivo!=null?`<div class="meta">Objetivo: US$ ${f.objetivo.toFixed(2)}</div>`:"");
+    const mot=(f.motivos||[]).slice(0,2).map(m=>`<div style="margin-top:3px">${confChip(m)}${esc(m.texto)}</div>`).join("");
+    const todas=eds.length>1?`<details><summary>Todas las ediciones en TCGplayer (${eds.length})</summary><ul>${eds.map(e=>`<li>${e.pid?`<a href="https://www.tcgplayer.com/product/${e.pid}" target="_blank" rel="noopener noreferrer">${esc(e.rareza||"")}</a>`:esc(e.rareza||"")} · ${esc(e.nombre_set||"")} · ${esc(e.variante)} — ${usd(e.actual)} <span class="meta">${e.usd?arrow(e.pct)+e.pct.toFixed(1)+" %":""}</span></li>`).join("")}</ul></details>`:"";
+    return `<div class="fav${(f.alertas||[]).length?" alerta":""}"><h3>${esc(f.nombre)}</h3>${al}${tcgp}${tcmH}${mot}${todas}</div>`}).join("");
+}
+
+/* ---------- filtros ---------- */
+function filtradas(){
+  const q=$("q").value.trim().toLowerCase(),ed=$("ed").value,ov=$("ov").value,sb=$("sub").value,rar=$("rar").value,mp=+$("minp").value,mv=+$("minv").value;
+  const base=cards.filter(x=>(!q||x.nombre.toLowerCase().includes(q))
+    &&(!S.mov||(S.mov==="up")===(x.p.usd>0))
+    &&(S.fmt!=="adv"||x.adv===true)&&(S.fmt!=="st"||x.staple)
+    &&Math.abs(x.p.pct)>=mv&&x.c>=mp
+    &&(!rar||x.ediciones.some(e=>e.rareza===rar))&&(!sb||sb===x.t+"|"+x.st)&&(!ov||x.ediciones.some(e=>e.overframe)));
+  const sets=[...new Set(base.flatMap(x=>x.ediciones.map(e=>e.nombre_set||e.set)))].sort();
+  const cur=sets.includes(ed)?ed:"",key=sets.join("¦")+"|"+cur;
+  if($("ed").dataset.k!==key){$("ed").dataset.k=key;$("ed").innerHTML='<option value="">Todas</option>'+sets.map(s=>`<option value="${esc(s)}"${s===cur?" selected":""}>${esc(s)}</option>`).join("")}
+  return cur?base.filter(x=>x.ediciones.some(e=>(e.nombre_set||e.set)===cur)):base;
+}
+function extraCount(){
+  let n=0;
+  if($("minv").value!==(S.fmt==="st"?"0":"10"))n++;
+  ["minp","ed","sub","rar","ov"].forEach(id=>{if($(id).value&&$(id).value!=="0")n++});
+  $("moreBtn").textContent=n?`Más filtros (${n})`:"Más filtros";
+}
+
+/* ---------- lista ---------- */
+function cardHTML(x){
+  const e=x.p,n=x.ediciones.length,k=e.usd>0?x.suben:x.bajan;
+  return `<div class="card${sel===x.i?" sel":""}">
+  <button class="open-btn" type="button" data-i="${x.i}" aria-label="Ver detalle de ${esc(x.nombre)}">
+    <span class="nm">${x.staple?'<span class="star" title="Staple esencial">★</span> ':""}${esc(x.nombre)}</span>
+    <span class="chg">${arrow(e.pct)}${e.pct.toFixed(1)} %<small>${sgnU(e.usd)} US$</small></span>
+    <span class="why">${(x.motivos||[]).length?confChip(x.motivos[0])+esc(x.motivos[0].texto):'<span class="meta">Sin causa identificada</span>'}</span>
+    <span class="ed">${subChip(x)}${edLine(e)}<br>${usd(e.anterior)} → ${usd(e.actual)}${n>1?`<br>${k} de ${n} ediciones ${e.usd>0?"suben":"bajan"}`:""}</span>
+  </button>
+  <div class="links"><a href="${tcm(x)}" target="_blank" rel="noopener noreferrer">TradingCardMint ↗</a>${tcp(e)?`<a href="${tcp(e)}" target="_blank" rel="noopener noreferrer">TCGplayer ↗</a>`:""}</div>
+  </div>`}
+function render(){
+  const list=filtradas();
+  const tipos=["N","E","M","T"].concat(list.some(x=>x.t==="X")?["X"]:[]);
+  if(!tipos.includes(S.tab))S.tab="E";
+  $("tabs").innerHTML=tipos.map(t=>`<button type="button" data-t="${t}" data-tab="${t}" aria-pressed="${t===S.tab}">${SHORT[t]} · ${list.filter(x=>x.t===t).length}</button>`).join("");
+  $("cols").className="cols"+(tipos.length===5?" x5":"");
+  $("cols").innerHTML=tipos.map(t=>{
+    const l=list.filter(x=>x.t===t),m=S.lim[t]||PAGE;
+    return `<section class="col${t===S.tab?" show":""}" data-t="${t}"><h2>${TYPES[t]}<span>${l.length}</span></h2>
+    ${l.slice(0,m).map(cardHTML).join("")||'<p class="empty">Ninguna carta con estos filtros.</p>'}
+    ${l.length>m?`<button class="mas" type="button" data-more="${t}">Ver ${Math.min(PAGE,l.length-m)} más (quedan ${l.length-m})</button>`:""}</section>`}).join("");
+  extraCount();
+}
+
+/* ---------- detalle ---------- */
+function chart(e,col){
+  const F=R.fechas_hist||[],h=e.hist||[],vals=h.filter(v=>v!=null);
+  if(vals.length<2)return '<p class="meta">Todavía no hay suficiente historial para esta edición.</p>';
+  const W=520,H=190,pad=46,mn=Math.min(...vals),mx=Math.max(...vals),lo=mn*.97,hi=mx*1.03,n=h.length;
+  const X=i=>pad+i*(W-pad-10)/Math.max(n-1,1),Y=v=>H-24-(v-lo)/((hi-lo)||1)*(H-40);
+  let d="",gap=true,last=0;
+  h.forEach((v,i)=>{if(v==null){gap=true;return}d+=(gap?"M":"L")+X(i).toFixed(1)+" "+Y(v).toFixed(1);gap=false;last=i});
+  const lb=v=>v>=100?Math.round(v):v.toFixed(2);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio de los últimos ${n} días: entre ${lb(mn)} y ${lb(mx)} dólares">
+  <line x1="${pad}" x2="${W-10}" y1="${H-24}" y2="${H-24}" stroke="var(--line)"/>
+  <text x="2" y="${Y(mx)+4}">${lb(mx)}</text><text x="2" y="${Y(mn)+4}">${lb(mn)}</text>
+  <text x="${pad}" y="${H-6}">${esc(F[0]?fecha(F[0]):"")}</text><text x="${W-10}" y="${H-6}" text-anchor="end">${esc(F[n-1]?fecha(F[n-1]):"")}</text>
+  <path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="${X(last)}" cy="${Y(h[last])}" r="4.5" fill="${col}"/></svg>`;
+}
+function detail(){
+  const x=cards[sel];if(!x)return;
+  const eds=x.ediciones,e=eds[selE]||x.p,col=`var(--c${x.t})`;
+  $("drawer").style.setProperty("--tc",col);
+  const tags=[`<span class="chip" style="--tc:${col}">${TYPES[x.t]}</span>`,subChip(x),
+    x.staple?'<span class="chip st">★ Staple esencial</span>':"",
+    x.ban==="Limited"?'<span class="chip warn">Limitada</span>':"",x.ban==="Semi-Limited"?'<span class="chip warn">Semi-limitada</span>':"",
+    x.adv===false?'<span class="chip ban">Prohibida</span>':""].join("");
+  $("dHead").innerHTML=`<h3 id="dTitle">${esc(x.nombre)}</h3><div style="margin-top:6px">${tags}</div>`;
+  $("dBody").innerHTML=`
+  <div class="meta">${edLine(e)} · ${esc(e.numero||"")} · ${esc(e.variante)}</div>
+  <div style="font:700 30px/1.1 'Barlow Condensed',sans-serif;margin-top:4px">${arrow(e.pct)}${e.pct.toFixed(1)} % <span class="meta" style="font:600 15px Barlow,sans-serif">${usd(e.anterior)} → ${usd(e.actual)} (${sgnU(e.usd)} US$)</span></div>
+  <div class="actions">
+    <a class="btn" href="${tcm(x)}" target="_blank" rel="noopener noreferrer">Buscar en TradingCardMint ↗</a>
+    ${tcp(e)?`<a class="btn" href="${tcp(e)}" target="_blank" rel="noopener noreferrer">Ver esta edición en TCGplayer ↗</a>`:""}
+  </div>
+  <p class="meta" style="margin:6px 0 0">Código 7pct1: 7 % de descuento en carritos de más de US$ 50 (no incluye vendedores externos).</p>
+  <div class="sec"><h4>Precio, últimos 30 días</h4>${chart(e,col)}</div>
+  <div class="sec"><h4>Ediciones (${eds.length}) <span class="meta" style="font:500 13px Barlow,sans-serif">· toca una para ver su gráfica</span></h4>
+  ${eds.map((g,j)=>`<button class="pr" type="button" data-k="${j}" aria-pressed="${j===selE}"><span><b>${esc(g.rareza||"")}</b>${g.overframe?' <span class="chip st">Overframe</span>':""}<br><span class="meta">${esc(g.nombre_set||g.set)} · ${esc(g.numero||"")} · ${esc(g.variante)}</span></span><span class="u">${arrow(g.pct)}${g.pct.toFixed(1)} %<br><span class="meta">${usd(g.anterior)} → ${usd(g.actual)}</span></span></button>`).join("")}</div>
+  <div class="sec"><h4>Motivos</h4>${(x.motivos||[]).length?x.motivos.map(m=>`<div class="mot">${confChip(m)}${esc(m.texto)}<div class="meta">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.fuente)} ↗</a>`:esc(m.fuente)}${m.fecha?" · "+esc(fecha(m.fecha)):""}</div></div>`).join(""):'<p class="meta" style="margin:0">Sin causa identificada: no hay cambios de banlist, reimpresiones ni noticias recientes sobre esta carta.</p>'}
+  <p class="meta" style="margin:8px 0 0">Oficial: banlist o listado confirmado · Especulación: cambio en el OCG que el TCG podría seguir · Anuncio y Análisis: YGOrganization · Inferido: deducido de los precios.</p></div>`;
+}
+function openCard(i,from){
+  sel=i;selE=cards[i].principal||0;lastFocus=from||document.activeElement;
+  detail();render();
+  $("drawer").classList.add("on");$("scrim").classList.add("on");$("drawer").setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";$("close").focus();
+}
+function closeCard(){
+  $("drawer").classList.remove("on");$("scrim").classList.remove("on");$("drawer").setAttribute("aria-hidden","true");
+  document.body.style.overflow="";if(lastFocus&&document.contains(lastFocus))lastFocus.focus();
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.i!==undefined&&(b.classList.contains("open-btn")||b.classList.contains("tile")))return openCard(+b.dataset.i,b);
+  if(b.dataset.k!==undefined){selE=+b.dataset.k;return detail()}
+  if(b.dataset.more){S.lim[b.dataset.more]=(S.lim[b.dataset.more]||PAGE)+PAGE;return render()}
+  if(b.dataset.tab){S.tab=b.dataset.tab;return render()}
+  if(b.dataset.mov!==undefined){S.mov=b.dataset.mov;document.querySelectorAll("[data-mov]").forEach(o=>o.setAttribute("aria-pressed",o===b));S.lim={};return render()}
+  if(b.dataset.fmt!==undefined){S.fmt=b.dataset.fmt;document.querySelectorAll("[data-fmt]").forEach(o=>o.setAttribute("aria-pressed",o===b));
+    $("minv").value=S.fmt==="st"?"0":"10";   /* los staples se ven con cualquier variación */
+    S.lim={};return render()}
+});
+$("moreBtn").onclick=()=>{const o=$("panel").classList.toggle("open");$("moreBtn").setAttribute("aria-expanded",o)};
+["q","minv","minp","ed","sub","rar","ov"].forEach(id=>$(id).addEventListener("input",()=>{S.lim={};render()}));
+$("clr").onclick=()=>{["q","ed","sub","rar","ov"].forEach(i=>$(i).value="");$("minp").value="0";$("minv").value=S.fmt==="st"?"0":"10";S.lim={};render()};
+$("close").onclick=closeCard;$("scrim").onclick=closeCard;
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("drawer").classList.contains("on"))closeCard()});
+$("theme").onclick=()=>{const r=document.documentElement,d=matchMedia("(prefers-color-scheme:dark)").matches;
+  const cur=r.dataset.theme||(d?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark"};
+favoritas();strip();render();
+</script>
+</body>
+</html>
