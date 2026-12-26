@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis favoritas Yu-Gi-Oh!</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef1f6,#0f1626);--card:light-dark(#fff,#172036);--soft:light-dark(#f5f7fb,#1c2740);
+  --ink:light-dark(#14213d,#e8ecf6);--muted:light-dark(#5d6a85,#9aa7c4);--line:light-dark(#d7dce8,#2a3654);
+  --acc:#ee7d22;--ok:light-dark(#0b8a63,#3ccf9f);--bad:light-dark(#c42f54,#ff7b9a);
+  --cN:#f2c523;--cE:#ee7d22;--cM:#1f9d55;--cT:#a8215b;--cX:#8a4fd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.sub{color:var(--muted);margin:6px 0 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=password],input[type=search],input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:8px 12px;font-size:16px}
+.btn{min-height:44px;border:0;border-radius:9px;padding:8px 16px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--card)}
+.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 160px}
+.row>.btn{flex:0 0 auto}
+.msg{font-size:14px;margin-top:8px;min-height:1.4em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.meta{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Mis favoritas</h1>
+  <p class="sub">Busca una carta, ponle un precio objetivo si quieres y guarda. El mail diario te avisa su precio en TCGplayer y si hay stock en TradingCardMint.</p>
+</header>
+
+<style>
+.search{position:relative}
+.sug{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.sug:empty{display:none}
+.sug li button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;cursor:pointer;min-height:44px}
+.sug li:last-child button{border-bottom:0}
+.sug li button:hover,.sug li button[aria-selected=true]{background:var(--soft)}
+.dot{flex:0 0 12px;height:12px;border-radius:3px;background:var(--cX)}
+.sug .t{font-size:13px;color:var(--muted)}
+</style>
+<section class="box" aria-labelledby="addT">
+  <h2 id="addT" style="font:700 22px/1.1 'Barlow Condensed',sans-serif;margin:0 0 10px">Agregar carta</h2>
+  <div class="search">
+    <label for="q">Nombre de la carta (en inglés, alcanza con una parte o un apodo: "Ogre", "Imperm", "CBTG")</label>
+    <input id="q" type="search" autocomplete="off" placeholder="Ej.: Ogre" aria-autocomplete="list" aria-controls="sug">
+    <ul class="sug" id="sug" role="listbox" aria-label="Cartas encontradas"></ul>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div><label for="pick">Carta elegida</label><input id="pick" type="text" readonly placeholder="Elige una de la lista"></div>
+    <div><label for="max">Avisarme si baja de (US$, opcional)</label><input id="max" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej.: 5"></div>
+    <button class="btn" id="add" type="button" disabled>Agregar</button>
+  </div>
+  <p class="msg" id="addMsg" role="status"></p>
+</section>
+
+<style>
+.fav{display:grid;grid-template-columns:1fr 120px auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.fav:last-child{border-bottom:0}
+.fav b{display:block;line-height:1.25}
+.fav input{min-height:40px}
+.x{background:none;border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:40px;cursor:pointer;color:var(--bad);font-weight:700}
+.empty{color:var(--muted);padding:12px 0}
+@media(max-width:520px){.fav{grid-template-columns:1fr auto}.fav .p{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="box" aria-labelledby="listT">
+  <div class="row" style="align-items:center">
+    <h2 id="listT" style="font:700 22px/1.1 'Barlow Condensed',sans-serif;margin:0;flex:1 1 auto">Tus favoritas <span class="meta" id="count"></span></h2>
+    <button class="btn" id="save" type="button" disabled>Guardar cambios</button>
+  </div>
+  <div id="list"><p class="empty">Conecta tu repositorio para ver tus favoritas.</p></div>
+  <p class="msg" id="saveMsg" role="status"></p>
+  <div class="row" style="margin-top:6px">
+    <button class="btn sec" id="run" type="button" disabled>Mandarme el mail ahora</button>
+    <p class="meta" style="flex:1 1 220px;margin:0">Reenvía el mail del día con tus favoritas actualizadas, sin esperar a las 19:30. Tarda un par de minutos.</p>
+  </div>
+</section>
+
+<style>
+details.box summary{cursor:pointer;font-weight:700;min-height:28px}
+ol.steps{padding-left:20px;margin:8px 0 0;font-size:15px}
+</style>
+<details class="box" id="cfg">
+  <summary>Conexión con GitHub</summary>
+  <p class="meta">La lista se guarda en el archivo <code>favoritas.txt</code> de tu repositorio privado. Para eso la página necesita un token personal de GitHub (gratis). Se guarda solo en este navegador.</p>
+  <div class="row">
+    <div><label for="repo">Repositorio</label><input id="repo" type="text" value="Maaqe/yugioh-precios" autocomplete="off"></div>
+    <div><label for="tok">Token de GitHub</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <button class="btn" id="connect" type="button">Conectar</button>
+  </div>
+  <p class="msg" id="cfgMsg" role="status"></p>
+  <p class="meta" style="margin-bottom:0">Cómo crear el token: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</p>
+  <ol class="steps meta">
+    <li>Repository access: <b>Only select repositories</b> → tu repositorio de precios.</li>
+    <li>Permissions → Repository permissions: <b>Contents: Read and write</b>. Para el botón "Mandarme el mail ahora", también <b>Actions: Read and write</b>.</li>
+    <li>Copia el token y pégalo arriba. Si un día vence, crea otro y vuelve a pegarlo.</li>
+  </ol>
+  <button class="btn sec" id="forget" type="button" style="margin-top:10px">Olvidar el token en este navegador</button>
+</details>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COLOR=t=>/spell/i.test(t)?"var(--cM)":/trap/i.test(t)?"var(--cT)":/normal monster/i.test(t)?"var(--cN)":/monster/i.test(t)?"var(--cE)":"var(--cX)";
+// apodos que no aparecen dentro del nombre
+const APODOS={"cbtg":"Called by the Grave","maxx c":'Maxx "C"',"ash":"Ash Blossom & Joyous Spring","imperm":"Infinite Impermanence",
+ "nib":"Nibiru, the Primal Being","ogre":"Ghost Ogre & Snow Rabbit","belle":"Ghost Belle & Haunted Mansion","mourner":"Ghost Mourner & Moonlit Chill",
+ "veiler":"Effect Veiler","droll":"Droll & Lock Bird","pop":"Pot of Prosperity","drnm":"Dark Ruler No More","ttt":"Triple Tactics Talent",
+ "tts":"Triple Tactics Thrust","ip":"I:P Masquerena","sp":"S:P Little Knight","hfd":"Harpie's Feather Duster","fuwalos":"Mulcharmy Fuwalos"};
+const S={favs:[],sha:null,cabecera:"",cambios:false,elegida:null,sel:-1,res:[]};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+$("repo").value=store.get("fav_repo")||$("repo").value;
+const tok=()=>store.get("fav_tok")||"";
+
+/* ---------- GitHub ---------- */
+const gh=async(path,opt={})=>{
+  const r=await fetch("https://api.github.com/repos/"+$("repo").value.trim()+path,{...opt,headers:{"Authorization":"Bearer "+tok(),"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.headers||{})}});
+  if(!r.ok){const t=await r.text();const e=new Error(r.status===401?"El token no es válido o venció.":r.status===403?"El token no tiene permiso para esto.":r.status===404?"No encuentro el repositorio o el archivo (¿el token tiene acceso a ese repositorio?).":r.status===409?"El archivo cambió mientras editabas: recarga la página.":"GitHub respondió "+r.status);e.status=r.status;e.detalle=t;throw e}
+  return r.status===204?null:r.json()};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+const b64e=s=>{const b=new TextEncoder().encode(s);let x="";b.forEach(c=>x+=String.fromCharCode(c));return btoa(x)};
+function parse(txt){
+  const lines=txt.split(/\r?\n/),cab=[],favs=[];
+  for(const l of lines){const t=l.trim();if(!t||t.startsWith("#")){if(!favs.length)cab.push(l);continue}
+    const [n,...r]=t.split("|").map(x=>x.trim());let max=null;
+    for(const x of r){const m=x.match(/([0-9]+(?:[.,][0-9]+)?)/);if(m)max=parseFloat(m[1].replace(",","."))}
+    favs.push({nombre:n,max})}
+  while(cab.length&&!cab[cab.length-1].trim())cab.pop();
+  return {favs,cab:cab.join("\n")}}
+function texto(){
+  const cab=S.cabecera||"# Tus cartas favoritas: una por línea, en inglés como figura en TCGplayer.\n# Opcional: \"| max 5\" para avisar a US$ 5 o menos.";
+  return cab+"\n"+S.favs.map(f=>f.nombre+(f.max!=null?" | max "+f.max:"")).join("\n")+"\n"}
+async function cargar(){
+  $("cfgMsg").className="msg";$("cfgMsg").textContent="Conectando…";
+  try{
+    let d=null;
+    try{d=await gh("/contents/favoritas.txt")}catch(e){if(e.status!==404)throw e}
+    if(d){const p=parse(b64d(d.content));S.favs=p.favs;S.cabecera=p.cab;S.sha=d.sha}else{S.favs=[];S.sha=null}
+    S.cambios=false;pintar();
+    $("cfgMsg").className="msg ok";$("cfgMsg").textContent=d?"Conectado. Favoritas cargadas.":"Conectado. Todavía no hay favoritas: el archivo se crea al guardar.";
+    $("cfg").open=false;$("run").disabled=false;
+  }catch(e){$("cfgMsg").className="msg bad";$("cfgMsg").textContent=e.message;$("cfg").open=true}}
+async function guardar(){
+  $("save").disabled=true;$("saveMsg").className="msg";$("saveMsg").textContent="Guardando…";
+  try{
+    const body={message:"Actualiza favoritas desde la página",content:b64e(texto())};if(S.sha)body.sha=S.sha;
+    const r=await gh("/contents/favoritas.txt",{method:"PUT",body:JSON.stringify(body)});
+    S.sha=r.content.sha;S.cambios=false;pintar();
+    $("saveMsg").className="msg ok";$("saveMsg").textContent="Guardado. El próximo mail ya las incluye.";
+  }catch(e){$("saveMsg").className="msg bad";$("saveMsg").textContent=e.message;$("save").disabled=false}}
+async function mandarMail(){
+  if(S.cambios){$("saveMsg").className="msg bad";$("saveMsg").textContent="Primero guarda los cambios.";return}
+  $("run").disabled=true;$("saveMsg").className="msg";$("saveMsg").textContent="Pidiendo el mail…";
+  try{await gh("/actions/workflows/diario.yml/dispatches",{method:"POST",body:JSON.stringify({ref:"main",inputs:{solo_mail:"true"}})});
+    $("saveMsg").className="msg ok";$("saveMsg").textContent="Listo: en un par de minutos te llega el mail.";
+  }catch(e){$("saveMsg").className="msg bad";$("saveMsg").textContent=e.status===403?"El token no tiene permiso de Actions (Read and write).":e.message}
+  setTimeout(()=>$("run").disabled=false,60000)}
+
+/* ---------- lista ---------- */
+function pintar(){
+  $("count").textContent=S.favs.length?"· "+S.favs.length:"";
+  $("list").innerHTML=S.favs.length?S.favs.map((f,i)=>`<div class="fav"><b>${esc(f.nombre)}</b>
+    <div class="p"><label class="meta" for="m${i}" style="margin:0">Avisar si baja de US$</label><input id="m${i}" data-i="${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${f.max??""}" placeholder="—"></div>
+    <button class="x" type="button" data-del="${i}" aria-label="Quitar ${esc(f.nombre)}">✕</button></div>`).join("")
+    :'<p class="empty">Todavía no tienes favoritas. Busca una carta arriba.</p>';
+  $("save").disabled=!S.cambios;
+}
+$("list").addEventListener("input",e=>{const i=e.target.dataset.i;if(i==null)return;const v=e.target.value.trim();S.favs[i].max=v===""?null:parseFloat(v);S.cambios=true;$("save").disabled=false});
+$("list").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(!d)return;S.favs.splice(+d.dataset.del,1);S.cambios=true;pintar()});
+
+/* ---------- buscador ---------- */
+let timer=null,ultima="";
+async function buscar(q){
+  const t=q.trim();if(t.length<2){S.res=[];sug();return}
+  const ap=APODOS[t.toLowerCase()];
+  let res=[];
+  try{const r=await fetch("https://db.ygoprodeck.com/api/v7/cardinfo.php?format=tcg&fname="+encodeURIComponent(t));
+    if(r.ok)res=(await r.json()).data.map(c=>({n:c.name,t:c.humanReadableCardType||c.type||""}))}catch(e){}
+  if(t!==$("q").value.trim())return;
+  const lq=t.toLowerCase(),pal=n=>n.toLowerCase().split(/[^a-z0-9]+/).some(w=>w.startsWith(lq));
+  res.sort((a,b)=>(a.n.toLowerCase().startsWith(lq)?0:pal(a.n)?1:2)-(b.n.toLowerCase().startsWith(lq)?0:pal(b.n)?1:2)||a.n.length-b.n.length);
+  if(ap){const k=res.findIndex(r=>r.n===ap);res.unshift(k>=0?res.splice(k,1)[0]:{n:ap,t:"Apodo"})}   // el apodo va primero
+  S.res=res.slice(0,12);S.sel=-1;sug(t)}
+function sug(t){
+  $("sug").innerHTML=S.res.map((r,i)=>`<li><button type="button" role="option" data-k="${i}" aria-selected="${i===S.sel}"><span class="dot" style="background:${COLOR(r.t)}"></span><span><b>${esc(r.n)}</b><br><span class="t">${esc(r.t)}</span></span></button></li>`).join("")
+    ||(t?`<li><p class="meta" style="margin:0;padding:10px 12px">No encontré cartas del TCG con "${esc(t)}".</p></li>`:"")}
+function elegir(i){const r=S.res[i];if(!r)return;S.elegida=r.n;$("pick").value=r.n;$("add").disabled=false;S.res=[];sug();$("q").value="";$("max").focus()}
+$("q").addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>buscar($("q").value),300)});
+$("q").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!S.res.length)return;S.sel=(S.sel+(e.key==="ArrowDown"?1:-1)+S.res.length)%S.res.length;sug()}
+  else if(e.key==="Enter"){e.preventDefault();elegir(S.sel<0?0:S.sel)}});
+$("sug").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)elegir(+b.dataset.k)});
+$("add").addEventListener("click",()=>{
+  if(!S.elegida)return;
+  if(S.favs.some(f=>f.nombre.toLowerCase()===S.elegida.toLowerCase())){$("addMsg").className="msg bad";$("addMsg").textContent="Esa carta ya está en tus favoritas.";return}
+  const v=$("max").value.trim();S.favs.push({nombre:S.elegida,max:v===""?null:parseFloat(v)});S.cambios=true;pintar();
+  $("addMsg").className="msg ok";$("addMsg").textContent=`Agregada: ${S.elegida}. Toca "Guardar cambios" para que entre en el mail.`;
+  S.elegida=null;$("pick").value="";$("max").value="";$("add").disabled=true;$("q").focus()});
+
+/* ---------- conexión ---------- */
+$("connect").addEventListener("click",()=>{const t=$("tok").value.trim();if(t)store.set("fav_tok",t);store.set("fav_repo",$("repo").value.trim());$("tok").value="";
+  if(!tok()){$("cfgMsg").className="msg bad";$("cfgMsg").textContent="Pega tu token de GitHub.";return}cargar()});
+$("forget").addEventListener("click",()=>{store.set("fav_tok",null);$("cfgMsg").className="msg ok";$("cfgMsg").textContent="Token borrado de este navegador.";S.favs=[];S.sha=null;$("run").disabled=true;pintar();$("list").innerHTML='<p class="empty">Conecta tu repositorio para ver tus favoritas.</p>'});
+$("save").addEventListener("click",guardar);
+$("run").addEventListener("click",mandarMail);
+addEventListener("beforeunload",e=>{if(S.cambios){e.preventDefault();e.returnValue=""}});
+if(tok())cargar();else $("cfg").open=true;
+}
+</script>
+</body>
+</html>
