@@ -1,7 +1,0 @@
-# Tus cartas favoritas: una por línea, con su nombre en inglés tal como figura en TCGplayer.
-# Opcional: agrega "| max 5" para que el mail te avise cuando alguna edición esté a US$ 5 o menos
-# (en TCGplayer, o en stock en TradingCardMint). Las líneas que empiezan con # se ignoran.
-#
-# Ejemplos (quítales el # para activarlos):
-# Ash Blossom & Joyous Spring | max 5
-# Blue-Eyes White Dragon
